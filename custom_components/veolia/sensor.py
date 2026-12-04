@@ -1,7 +1,7 @@
 """Sensor platform for Veolia."""
 
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Final
 
 from homeassistant.components.recorder import get_instance
@@ -21,6 +21,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import UnitOfVolume
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import VolumeConverter
 
 from . import VeoliaConfigEntry
@@ -164,6 +165,16 @@ class VeoliaMesurements(VeoliaEntity, SensorEntity):
         LOGGER.debug("Sensor %s value : %s", self.__class__.__name__, value)
         return value
 
+
+    @property
+    def last_reset(self) -> datetime | None:
+        """Consommation annuelle : remise à zéro le 1er janvier (heure locale).
+
+        Sans elle, le passage au 1er janvier serait enregistré comme une consommation négative.
+        """
+        if self.entity_description.key != "annual_consumption":
+            return None
+        return dt_util.start_of_local_day().replace(month=1, day=1)
 
     @property
     def extra_state_attributes(self) -> dict | None:

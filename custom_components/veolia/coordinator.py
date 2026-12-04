@@ -5,14 +5,18 @@ from typing import Any
 
 from dateutil.relativedelta import relativedelta
 from veolia_api import VeoliaAPI
-from veolia_api.exceptions import VeoliaAPIError
+from veolia_api.exceptions import (
+    VeoliaAPIError,
+    VeoliaAPIInvalidCredentialsError,
+    VeoliaAPITokenError,
+)
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_PORTAL_URL, DOMAIN, LOGGER
@@ -36,6 +40,7 @@ class VeoliaDataUpdateCoordinator(DataUpdateCoordinator):
         LOGGER.debug("Initializing client VeoliaAPI")
         self.client_api: Any
         self._initial_historical_fetch = False
+        self._last_ok = False
         self.session = async_get_clientsession(hass)
 
     async def _async_setup(self) -> None:
@@ -65,8 +70,16 @@ class VeoliaDataUpdateCoordinator(DataUpdateCoordinator):
                 end_date = date(now.year, now.month, 1)
 
             await self.client_api.fetch_all_data(start_date, end_date)
+            self._last_ok = True
             account_data = self.client_api.account_data
             today = dt_util.now().date()
             return VeoliaModel.from_account_data(account_data, today=today)
-        except VeoliaAPIError as exception:
+        except (VeoliaAPIInvalidCredentialsError, VeoliaAPITokenError) as exception:
+            # Identifiants refusés : Home Assistant propose de ressaisir le mot de passe
             raise ConfigEntryAuthFailed(exception) from exception
+        except VeoliaAPIError as exception:
+            # Veolia en panne, en maintenance ou trop sollicité : nouvel essai à la prochaine
+            # relève, sans demander le mot de passe (avant : toute erreur bloquait l'intégration)
+            if not self._last_ok:
+                self._initial_historical_fetch = False  # l'historique d'un an sera relu
+            raise UpdateFailed(f"Veolia indisponible : {exception}") from exception

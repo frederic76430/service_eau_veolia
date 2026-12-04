@@ -1,6 +1,9 @@
 {
   "domain": "veolia",
   "name": "Veolia Eau",
+  "categories": [
+    "water.meters_leak_detection"
+  ],
   "codeowners": [
     "@frederic76430"
   ],
@@ -8,14 +11,14 @@
   "dependencies": [
     "recorder"
   ],
-  "documentation": "https://github.com/frederic76430/homeassistant_veolia",
+  "documentation": "https://github.com/frederic76430/service_eau_veolia",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/frederic76430/homeassistant_veolia/issues",
+  "issue_tracker": "https://github.com/frederic76430/service_eau_veolia/issues",
   "loggers": [
     "veolia"
   ],
   "requirements": [
     "veolia_api==2.1.1"
   ],
-  "version": "2.1.1"
+  "version": "2.2.1"
 }

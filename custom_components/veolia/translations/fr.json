@@ -23,6 +23,13 @@
           "username": "Nom d'utilisateur",
           "password": "Mot de passe"
         }
+      },
+      "reauth_confirm": {
+        "title": "Mot de passe Veolia",
+        "description": "Veolia refuse le mot de passe enregistré pour {username}. Saisissez le nouveau.",
+        "data": {
+          "password": "Mot de passe"
+        }
       }
     },
     "error": {
@@ -34,7 +41,8 @@
       "no_account": "Aucun compte Veolia trouvé pour ce code postal"
     },
     "abort": {
-      "already_configured": "Ce compte est déjà configuré"
+      "already_configured": "Ce compte est déjà configuré",
+      "reauth_successful": "Mot de passe mis à jour."
     }
   },
   "entity": {
